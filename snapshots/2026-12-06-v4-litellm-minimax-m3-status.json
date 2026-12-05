@@ -1172,7 +1172,7 @@
   },
   "archive": {
     "date": "2026-12-06",
-    "checkedAt": "2026-12-05T16:46:15.441Z",
+    "checkedAt": "2026-12-05T22:29:42.173Z",
     "kind": "operational-status-not-successful-experiment",
     "experimentStatus": "not_started",
     "freshMeasurement": false,
