@@ -201,11 +201,11 @@
     }
   ],
   "latestRun": {
-    "id": "e0547079-6e31-4511-9e92-d3d4ee6ba3f5",
+    "id": "5c420eb2-9b67-4f48-bb42-16fef689212b",
     "schemaVersion": 4,
     "scorerVersion": 4,
-    "date": "2026-12-05",
-    "startedAt": "2026-12-05T01:00:40.017Z",
+    "date": "2026-12-06",
+    "startedAt": "2026-12-06T01:00:40.032Z",
     "model": "minimax-m3",
     "modelProfile": "litellm-minimax-m3",
     "provider": "LiteLLM",
@@ -253,11 +253,11 @@
     },
     "attempts": [
       {
-        "startedAt": "2026-12-05T01:00:40.017Z",
+        "startedAt": "2026-12-06T01:00:40.032Z",
         "status": "failed",
         "fromStage": "calibration",
-        "completedAt": "2026-12-05T01:00:46.392Z",
-        "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0762953c4df6ae403d6ad0eaa6907038\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+        "completedAt": "2026-12-06T01:00:47.314Z",
+        "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
         "code": "quota_exhausted"
       }
     ],
@@ -266,37 +266,108 @@
     "candidateExecutionFailures": [],
     "developmentSamples": [
       {
-        "id": "log-privacy",
-        "title": "日志脱敏与保留期限",
-        "article": "网关日志不记录完整电子邮件地址，而是使用固定盐对地址计算哈希，便于关联同一用户的故障。固定盐哈希仍可能被字典攻击重新关联到已知邮箱，因此方案属于假名化而非不可逆匿名化。含请求正文的诊断日志只允许值班管理员通过审计接口访问，并在 7 天后删除。仅含计数的聚合指标保留 90 天，两者不能共用保留期限。团队尚未验证第三方采集插件是否遵守上述策略，发布前需要单独检查插件实际上传的字段。",
-        "reference": "结论：固定盐哈希用于故障关联，但只能称假名化。\n要点：网关不记完整邮箱；固定盐哈希可能被字典攻击关联到已知邮箱；请求正文日志经审计接口限值班管理员访问，7 天删除；计数聚合指标保留 90 天。\n风险：两种数据不能共用期限，第三方插件尚未验证，发布前需检查上传字段。\n术语：假名化保留关联能力，不能视为不可逆匿名化。",
+        "id": "postgres-replica",
+        "title": "异步只读副本",
+        "article": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。副本故障时读请求会回退主库。这种设计提高读吞吐量，但不保证副本上的即时一致性。",
+        "reference": "结论：异步只读副本提高读吞吐量，但不保证即时一致性。\n要点：订单写入 PostgreSQL 主库后返回成功；副本异步复制，因此刚下单后查询可能短时间看不到订单；副本故障时读请求回退主库。\n风险：不能用副本保证刚写入的订单立即可见。\n术语：文中只读副本通过异步复制接收变更。",
         "reviewStatus": "author-curated; awaiting independent human review",
         "sources": [
           {
             "id": "S1",
-            "text": "网关日志不记录完整电子邮件地址，而是使用固定盐对地址计算哈希，便于关联同一用户的故障。"
+            "text": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。"
           },
           {
             "id": "S2",
-            "text": "固定盐哈希仍可能被字典攻击重新关联到已知邮箱，因此方案属于假名化而非不可逆匿名化。"
+            "text": "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。"
           },
           {
             "id": "S3",
-            "text": "含请求正文的诊断日志只允许值班管理员通过审计接口访问，并在 7 天后删除。"
+            "text": "副本故障时读请求会回退主库。"
           },
           {
             "id": "S4",
-            "text": "仅含计数的聚合指标保留 90 天，两者不能共用保留期限。"
-          },
-          {
-            "id": "S5",
-            "text": "团队尚未验证第三方采集插件是否遵守上述策略，发布前需要单独检查插件实际上传的字段。"
+            "text": "这种设计提高读吞吐量，但不保证副本上的即时一致性。"
           }
         ],
         "facts": [
           {
             "id": "F1",
-            "text": "网关日志不记录完整电子邮件地址，而是使用固定盐对地址计算哈希，便于关联同一用户的故障。",
+            "text": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。",
+            "weight": 2,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "副本故障时读请求会回退主库。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "这种设计提高读吞吐量，但不保证副本上的即时一致性。",
+            "weight": 2,
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "可能短时间看不到订单",
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "不保证副本上的即时一致性",
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "http-cache",
+        "title": "HTTP 条件请求",
+        "article": "服务器在响应中返回 ETag。客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。ETag 由服务端维护，不能仅凭文件名判断内容是否变化。该机制减少重复传输，但首次请求仍需获取完整资源。",
+        "reference": "结论：ETag 条件请求减少重复传输，首次请求仍需完整资源。\n要点：服务器返回 ETag；客户端下次带 If-None-Match；只有资源未变化时，服务器可返回 304 且不发送响应正文。\n风险：ETag 由服务端维护，不能仅凭文件名判断变化；首次请求仍需获取完整资源。\n术语：ETag 由服务端维护；If-None-Match 由客户端下次请求携带。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "服务器在响应中返回 ETag。"
+          },
+          {
+            "id": "S2",
+            "text": "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。"
+          },
+          {
+            "id": "S3",
+            "text": "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。"
+          },
+          {
+            "id": "S4",
+            "text": "该机制减少重复传输，但首次请求仍需获取完整资源。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "服务器在响应中返回 ETag。",
             "weight": 1,
             "evidenceIds": [
               "S1"
@@ -304,7 +375,7 @@
           },
           {
             "id": "F2",
-            "text": "固定盐哈希仍可能被字典攻击重新关联到已知邮箱，因此方案属于假名化而非不可逆匿名化。",
+            "text": "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。",
             "weight": 3,
             "evidenceIds": [
               "S2"
@@ -312,7 +383,7 @@
           },
           {
             "id": "F3",
-            "text": "含请求正文的诊断日志只允许值班管理员通过审计接口访问，并在 7 天后删除。",
+            "text": "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。",
             "weight": 2,
             "evidenceIds": [
               "S3"
@@ -320,179 +391,73 @@
           },
           {
             "id": "F4",
-            "text": "仅含计数的聚合指标保留 90 天，两者不能共用保留期限。",
-            "weight": 3,
-            "evidenceIds": [
-              "S4"
-            ]
-          },
-          {
-            "id": "F5",
-            "text": "团队尚未验证第三方采集插件是否遵守上述策略，发布前需要单独检查插件实际上传的字段。",
+            "text": "该机制减少重复传输，但首次请求仍需获取完整资源。",
             "weight": 2,
             "evidenceIds": [
-              "S5"
+              "S4"
             ]
           }
         ],
         "constraints": [
           {
             "id": "K1",
-            "text": "假名化而非不可逆匿名化",
+            "text": "如果资源没有变化",
             "evidenceIds": [
               "S2"
             ]
           },
           {
             "id": "K2",
-            "text": "两者不能共用保留期限",
+            "text": "不能仅凭文件名判断内容是否变化",
             "evidenceIds": [
-              "S4"
+              "S3"
             ]
           },
           {
             "id": "K3",
-            "text": "尚未验证第三方采集插件是否遵守上述策略",
+            "text": "首次请求仍需获取完整资源",
             "evidenceIds": [
-              "S5"
+              "S4"
             ]
           }
         ]
       },
       {
-        "id": "load-test",
-        "title": "负载测试的可比条件",
-        "article": "同一台测试机上，版本 A 在每秒 200 次请求时的 P95 延迟为 300 毫秒。版本 B 在每秒 250 次请求时的 P95 延迟为 500 毫秒，但当负载也设为每秒 200 次时，P95 为 280 毫秒。两个版本使用相同数据集和缓存预热流程，测试期间没有后台批处理任务。B 在较高负载下 CPU 利用率为 72%，队列等待增加，因此不能仅凭 CPU 未满就断言还有足够容量。测试仅覆盖该机器与读请求，写入、冷缓存和多机部署仍需另测。",
-        "reference": "结论：相同 200 请求每秒负载下，B 的 P95 为 280 毫秒，A 为 300 毫秒。\n要点：B 在 250 请求每秒时为 500 毫秒；测试使用同一机器、数据和预热流程，没有后台批处理；高负载 B 的 CPU 为 72% 且队列等待增加。\n风险：不能用不同负载直接比较，也不能仅凭 CPU 未满判断容量；写入、冷缓存、多机尚未测。\n术语：原文用 P95 延迟描述测试结果，未给出更多定义。",
+        "id": "passkeys",
+        "title": "通行密钥登录",
+        "article": "WebAuthn 登录时，服务器生成一次性 challenge。认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。私钥留在用户设备，不会发送给网站。若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
+        "reference": "结论：WebAuthn 通过挑战签名验证身份，但不能消除账户恢复问题。\n要点：服务器生成一次性 challenge；认证器用私钥签名，服务器用已登记公钥验签；私钥留在设备，不发送给网站。\n风险：设备丢失时，用户需要事先配置的恢复方式。\n术语：challenge 是一次性挑战；私钥用于签名，公钥用于验证签名。",
         "reviewStatus": "author-curated; awaiting independent human review",
         "sources": [
           {
             "id": "S1",
-            "text": "同一台测试机上，版本 A 在每秒 200 次请求时的 P95 延迟为 300 毫秒。"
+            "text": "WebAuthn 登录时，服务器生成一次性 challenge。"
           },
           {
             "id": "S2",
-            "text": "版本 B 在每秒 250 次请求时的 P95 延迟为 500 毫秒，但当负载也设为每秒 200 次时，P95 为 280 毫秒。"
+            "text": "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。"
           },
           {
             "id": "S3",
-            "text": "两个版本使用相同数据集和缓存预热流程，测试期间没有后台批处理任务。"
+            "text": "私钥留在用户设备，不会发送给网站。"
           },
           {
             "id": "S4",
-            "text": "B 在较高负载下 CPU 利用率为 72%，队列等待增加，因此不能仅凭 CPU 未满就断言还有足够容量。"
-          },
-          {
-            "id": "S5",
-            "text": "测试仅覆盖该机器与读请求，写入、冷缓存和多机部署仍需另测。"
+            "text": "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。"
           }
         ],
         "facts": [
           {
             "id": "F1",
-            "text": "同一台测试机上，版本 A 在每秒 200 次请求时的 P95 延迟为 300 毫秒。",
-            "weight": 2,
-            "evidenceIds": [
-              "S1"
-            ]
-          },
-          {
-            "id": "F2",
-            "text": "版本 B 在每秒 250 次请求时的 P95 延迟为 500 毫秒，但当负载也设为每秒 200 次时，P95 为 280 毫秒。",
-            "weight": 3,
-            "evidenceIds": [
-              "S2"
-            ]
-          },
-          {
-            "id": "F3",
-            "text": "两个版本使用相同数据集和缓存预热流程，测试期间没有后台批处理任务。",
+            "text": "WebAuthn 登录时，服务器生成一次性 challenge。",
             "weight": 1,
             "evidenceIds": [
-              "S3"
-            ]
-          },
-          {
-            "id": "F4",
-            "text": "B 在较高负载下 CPU 利用率为 72%，队列等待增加，因此不能仅凭 CPU 未满就断言还有足够容量。",
-            "weight": 3,
-            "evidenceIds": [
-              "S4"
-            ]
-          },
-          {
-            "id": "F5",
-            "text": "测试仅覆盖该机器与读请求，写入、冷缓存和多机部署仍需另测。",
-            "weight": 2,
-            "evidenceIds": [
-              "S5"
-            ]
-          }
-        ],
-        "constraints": [
-          {
-            "id": "K1",
-            "text": "当负载也设为每秒 200 次时",
-            "evidenceIds": [
-              "S2"
-            ]
-          },
-          {
-            "id": "K2",
-            "text": "不能仅凭 CPU 未满就断言还有足够容量",
-            "evidenceIds": [
-              "S4"
-            ]
-          },
-          {
-            "id": "K3",
-            "text": "写入、冷缓存和多机部署仍需另测",
-            "evidenceIds": [
-              "S5"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "pagination-report",
-        "title": "分页报表与统计口径",
-        "article": "运营报表统计昨天零点到今天零点的已完成订单，以订单完成时间而非创建时间确定窗口。接口每页最多返回 100 条，客户端必须持续请求直到没有下一页，不能把第一页当作全天数据。退款由另一个接口提供，订单接口中的金额是退款前金额，计算净收入时需要按订单编号合并退款记录。数据仓库通常延迟 20 分钟，今天零点后立即查询可能漏掉刚完成的订单。报表中的支付失败率以所有支付尝试为分母，不等于未完成订单占全部订单的比例。",
-        "reference": "结论：报表需要按完成时间取全量分页数据，并合并退款。\n要点：窗口是昨日零点至今日零点；每页最多 100 条，持续取到无下一页；金额是退款前金额，净收入按订单编号合并退款；仓库通常延迟 20 分钟。\n风险：零点后立即查询可能漏单；失败率以支付尝试为分母，不能替换成未完成订单比例。\n术语：完成时间决定统计窗口，净收入需要扣除退款。",
-        "reviewStatus": "author-curated; awaiting independent human review",
-        "sources": [
-          {
-            "id": "S1",
-            "text": "运营报表统计昨天零点到今天零点的已完成订单，以订单完成时间而非创建时间确定窗口。"
-          },
-          {
-            "id": "S2",
-            "text": "接口每页最多返回 100 条，客户端必须持续请求直到没有下一页，不能把第一页当作全天数据。"
-          },
-          {
-            "id": "S3",
-            "text": "退款由另一个接口提供，订单接口中的金额是退款前金额，计算净收入时需要按订单编号合并退款记录。"
-          },
-          {
-            "id": "S4",
-            "text": "数据仓库通常延迟 20 分钟，今天零点后立即查询可能漏掉刚完成的订单。"
-          },
-          {
-            "id": "S5",
-            "text": "报表中的支付失败率以所有支付尝试为分母，不等于未完成订单占全部订单的比例。"
-          }
-        ],
-        "facts": [
-          {
-            "id": "F1",
-            "text": "运营报表统计昨天零点到今天零点的已完成订单，以订单完成时间而非创建时间确定窗口。",
-            "weight": 3,
-            "evidenceIds": [
               "S1"
             ]
           },
           {
             "id": "F2",
-            "text": "接口每页最多返回 100 条，客户端必须持续请求直到没有下一页，不能把第一页当作全天数据。",
+            "text": "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。",
             "weight": 3,
             "evidenceIds": [
               "S2"
@@ -500,7 +465,7 @@
           },
           {
             "id": "F3",
-            "text": "退款由另一个接口提供，订单接口中的金额是退款前金额，计算净收入时需要按订单编号合并退款记录。",
+            "text": "私钥留在用户设备，不会发送给网站。",
             "weight": 2,
             "evidenceIds": [
               "S3"
@@ -508,48 +473,33 @@
           },
           {
             "id": "F4",
-            "text": "数据仓库通常延迟 20 分钟，今天零点后立即查询可能漏掉刚完成的订单。",
+            "text": "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
             "weight": 2,
             "evidenceIds": [
               "S4"
-            ]
-          },
-          {
-            "id": "F5",
-            "text": "报表中的支付失败率以所有支付尝试为分母，不等于未完成订单占全部订单的比例。",
-            "weight": 3,
-            "evidenceIds": [
-              "S5"
             ]
           }
         ],
         "constraints": [
           {
             "id": "K1",
-            "text": "以订单完成时间而非创建时间确定窗口",
+            "text": "私钥留在用户设备，不会发送给网站",
             "evidenceIds": [
-              "S1"
+              "S3"
             ]
           },
           {
             "id": "K2",
-            "text": "不能把第一页当作全天数据",
-            "evidenceIds": [
-              "S2"
-            ]
-          },
-          {
-            "id": "K3",
-            "text": "可能漏掉刚完成的订单",
+            "text": "用户需要事先配置的恢复方式",
             "evidenceIds": [
               "S4"
             ]
           },
           {
-            "id": "K4",
-            "text": "不等于未完成订单占全部订单的比例",
+            "id": "K3",
+            "text": "通行密钥不能消除账户恢复问题",
             "evidenceIds": [
-              "S5"
+              "S4"
             ]
           }
         ]
@@ -557,131 +507,37 @@
     ],
     "validationSamples": [
       {
-        "id": "event-window-2026-12-05",
-        "title": "事件时间与迟到数据",
-        "article": "实时指标按事件发生时间分配到 10 分钟窗口，而不是按服务器收到消息的时间分配。窗口结束后允许再等待 2 分钟的迟到数据，并据此更新窗口结果。超过这段允许迟到时间的数据进入补算队列，不会改写已经发布的实时指标，但会影响次日离线报表。延长等待时间能接纳更多迟到事件，同时也会推迟结果最终确定时间。当前观察到 98% 的事件在允许范围内到达，该比例来自本周样本，不能保证未来每周相同。",
-        "reference": "结论：实时窗口按事件时间统计，迟到数据按到达期限分流。\n要点：窗口 10 分钟，结束后再等 2 分钟并更新结果；超期数据进入补算队列，只影响次日离线报表，不改已发布实时指标。\n风险：加长等待也推迟最终确定；本周 98% 在允许范围内到达，不能保证未来比例相同。\n术语：事件时间是事件发生时刻，区别于服务器接收时刻。",
+        "id": "backup-restore-2026-12-06",
+        "title": "备份成功与恢复演练",
+        "article": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。",
+        "reference": "结论：备份上传成功不能代替恢复演练。\n要点：每 6 小时增量、每天完整备份；单个 80 GB 库的演练耗时 37 分钟，核验校验和及关键表记录数；恢复目标为 45 分钟。\n风险：大库尚未验证；最后增量损坏时会退回较早完整备份，数据损失可能超过 6 小时。\n术语：恢复时间目标是团队设定的目标，并非所有数据库的实测结果。",
         "reviewStatus": "author-curated; awaiting independent human review",
         "sources": [
           {
             "id": "S1",
-            "text": "实时指标按事件发生时间分配到 10 分钟窗口，而不是按服务器收到消息的时间分配。"
+            "text": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。"
           },
           {
             "id": "S2",
-            "text": "窗口结束后允许再等待 2 分钟的迟到数据，并据此更新窗口结果。"
+            "text": "最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。"
           },
           {
             "id": "S3",
-            "text": "超过这段允许迟到时间的数据进入补算队列，不会改写已经发布的实时指标，但会影响次日离线报表。"
+            "text": "备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。"
           },
           {
             "id": "S4",
-            "text": "延长等待时间能接纳更多迟到事件，同时也会推迟结果最终确定时间。"
+            "text": "团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。"
           },
           {
             "id": "S5",
-            "text": "当前观察到 98% 的事件在允许范围内到达，该比例来自本周样本，不能保证未来每周相同。"
+            "text": "若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。"
           }
         ],
         "facts": [
           {
             "id": "F1",
-            "text": "实时指标按事件发生时间分配到 10 分钟窗口，而不是按服务器收到消息的时间分配。",
-            "weight": 3,
-            "evidenceIds": [
-              "S1"
-            ]
-          },
-          {
-            "id": "F2",
-            "text": "窗口结束后允许再等待 2 分钟的迟到数据，并据此更新窗口结果。",
-            "weight": 2,
-            "evidenceIds": [
-              "S2"
-            ]
-          },
-          {
-            "id": "F3",
-            "text": "超过这段允许迟到时间的数据进入补算队列，不会改写已经发布的实时指标，但会影响次日离线报表。",
-            "weight": 3,
-            "evidenceIds": [
-              "S3"
-            ]
-          },
-          {
-            "id": "F4",
-            "text": "延长等待时间能接纳更多迟到事件，同时也会推迟结果最终确定时间。",
-            "weight": 2,
-            "evidenceIds": [
-              "S4"
-            ]
-          },
-          {
-            "id": "F5",
-            "text": "当前观察到 98% 的事件在允许范围内到达，该比例来自本周样本，不能保证未来每周相同。",
-            "weight": 3,
-            "evidenceIds": [
-              "S5"
-            ]
-          }
-        ],
-        "constraints": [
-          {
-            "id": "K1",
-            "text": "而不是按服务器收到消息的时间分配",
-            "evidenceIds": [
-              "S1"
-            ]
-          },
-          {
-            "id": "K2",
-            "text": "不会改写已经发布的实时指标",
-            "evidenceIds": [
-              "S3"
-            ]
-          },
-          {
-            "id": "K3",
-            "text": "不能保证未来每周相同",
-            "evidenceIds": [
-              "S5"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "permission-cache-2026-12-05",
-        "title": "权限撤销传播",
-        "article": "服务在登录时签发有效期 60 分钟的访问令牌，业务接口每次请求还会查询本地权限缓存。权限缓存每 2 分钟从中心服务刷新一次，因此撤销权限后可能仍有最多约 2 分钟的传播延迟，不能把撤销视为立即生效。高风险转账接口绕过本地缓存，直接查询中心权限服务，查询失败时拒绝转账。普通只读接口在中心服务短暂失败时继续使用尚未过期的缓存。上述规则适用于权限撤销，不代表被盗令牌能够自动失效，令牌泄露需要独立处置。",
-        "reference": "结论：权限撤销有缓存传播延迟，高风险转账采用实时权限查询。\n要点：令牌有效 60 分钟；权限缓存每 2 分钟刷新，撤销可能延迟约 2 分钟；转账直查中心且失败则拒绝；普通只读可用尚未过期缓存。\n风险：撤销非立即生效，也不自动使被盗令牌失效，泄露需独立处置。\n术语：权限缓存与访问令牌有效期是不同机制。",
-        "reviewStatus": "author-curated; awaiting independent human review",
-        "sources": [
-          {
-            "id": "S1",
-            "text": "服务在登录时签发有效期 60 分钟的访问令牌，业务接口每次请求还会查询本地权限缓存。"
-          },
-          {
-            "id": "S2",
-            "text": "权限缓存每 2 分钟从中心服务刷新一次，因此撤销权限后可能仍有最多约 2 分钟的传播延迟，不能把撤销视为立即生效。"
-          },
-          {
-            "id": "S3",
-            "text": "高风险转账接口绕过本地缓存，直接查询中心权限服务，查询失败时拒绝转账。"
-          },
-          {
-            "id": "S4",
-            "text": "普通只读接口在中心服务短暂失败时继续使用尚未过期的缓存。"
-          },
-          {
-            "id": "S5",
-            "text": "上述规则适用于权限撤销，不代表被盗令牌能够自动失效，令牌泄露需要独立处置。"
-          }
-        ],
-        "facts": [
-          {
-            "id": "F1",
-            "text": "服务在登录时签发有效期 60 分钟的访问令牌，业务接口每次请求还会查询本地权限缓存。",
+            "text": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。",
             "weight": 1,
             "evidenceIds": [
               "S1"
@@ -689,7 +545,7 @@
           },
           {
             "id": "F2",
-            "text": "权限缓存每 2 分钟从中心服务刷新一次，因此撤销权限后可能仍有最多约 2 分钟的传播延迟，不能把撤销视为立即生效。",
+            "text": "最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。",
             "weight": 3,
             "evidenceIds": [
               "S2"
@@ -697,7 +553,7 @@
           },
           {
             "id": "F3",
-            "text": "高风险转账接口绕过本地缓存，直接查询中心权限服务，查询失败时拒绝转账。",
+            "text": "备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。",
             "weight": 3,
             "evidenceIds": [
               "S3"
@@ -705,15 +561,15 @@
           },
           {
             "id": "F4",
-            "text": "普通只读接口在中心服务短暂失败时继续使用尚未过期的缓存。",
-            "weight": 2,
+            "text": "团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。",
+            "weight": 3,
             "evidenceIds": [
               "S4"
             ]
           },
           {
             "id": "F5",
-            "text": "上述规则适用于权限撤销，不代表被盗令牌能够自动失效，令牌泄露需要独立处置。",
+            "text": "若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。",
             "weight": 3,
             "evidenceIds": [
               "S5"
@@ -723,21 +579,115 @@
         "constraints": [
           {
             "id": "K1",
-            "text": "不能把撤销视为立即生效",
+            "text": "不代表数据库一定能够恢复",
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "尚未在更大数据库上验证",
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "K3",
+            "text": "不能保证任何情况下都只丢失 6 小时数据",
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "experiment-selection-2026-12-06",
+        "title": "实验分组与转化率",
+        "article": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。实验期间广告预算增加了 15%，两个随机组同时受到影响。团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。",
+        "reference": "结论：当前数据不足以宣布新页面提高转化率。\n要点：14 天实验按登录用户编号随机分组，排除机器人；新旧组为 4.2% 和 4.0%，置信区间包含零差异；广告预算同期增 15%，两组均受影响。\n风险：未登录访客不在随机组，不能替代组间比较；计划延长 7 天不保证显著改善。\n术语：原文中的零差异表示不能据此确认组间提升。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。"
+          },
+          {
+            "id": "S2",
+            "text": "新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。"
+          },
+          {
+            "id": "S3",
+            "text": "未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。"
+          },
+          {
+            "id": "S4",
+            "text": "实验期间广告预算增加了 15%，两个随机组同时受到影响。"
+          },
+          {
+            "id": "S5",
+            "text": "团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。",
+            "weight": 2,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "实验期间广告预算增加了 15%，两个随机组同时受到影响。",
+            "weight": 1,
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "F5",
+            "text": "团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。",
+            "weight": 2,
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "没有足够证据宣布新页面提升转化",
             "evidenceIds": [
               "S2"
             ]
           },
           {
             "id": "K2",
-            "text": "查询失败时拒绝转账",
+            "text": "不能用于替代组间比较",
             "evidenceIds": [
               "S3"
             ]
           },
           {
             "id": "K3",
-            "text": "不代表被盗令牌能够自动失效",
+            "text": "并不能保证最终会出现显著改善",
             "evidenceIds": [
               "S5"
             ]
@@ -747,8 +697,8 @@
     ],
     "candidates": [],
     "status": "failed",
-    "completedAt": "2026-12-05T01:00:46.392Z",
-    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0762953c4df6ae403d6ad0eaa6907038\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+    "completedAt": "2026-12-06T01:00:47.314Z",
+    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
     "code": "quota_exhausted",
     "retryable": false,
     "retryAfterMs": 10000,
@@ -1093,7 +1043,7 @@
       "strategy": "s0"
     }
   ],
-  "updatedAt": "2026-12-05T01:00:46.392Z",
+  "updatedAt": "2026-12-06T01:00:47.314Z",
   "evaluator": {
     "model": "minimax-m3",
     "version": "semantic-v4.2-minimax-m3",
@@ -1114,75 +1064,78 @@
   },
   "benchmark": [
     {
-      "id": "log-privacy",
-      "title": "日志脱敏与保留期限",
-      "article": "网关日志不记录完整电子邮件地址，而是使用固定盐对地址计算哈希，便于关联同一用户的故障。固定盐哈希仍可能被字典攻击重新关联到已知邮箱，因此方案属于假名化而非不可逆匿名化。含请求正文的诊断日志只允许值班管理员通过审计接口访问，并在 7 天后删除。仅含计数的聚合指标保留 90 天，两者不能共用保留期限。团队尚未验证第三方采集插件是否遵守上述策略，发布前需要单独检查插件实际上传的字段。",
+      "id": "postgres-replica",
+      "title": "异步只读副本",
+      "article": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。副本故障时读请求会回退主库。这种设计提高读吞吐量，但不保证副本上的即时一致性。",
       "anchors": [
-        "网关日志不记录完整电子邮件地址，而是使用固定盐对地址计算哈希，便于关联同一用户的故障。",
-        "固定盐哈希仍可能被字典攻击重新关联到已知邮箱，因此方案属于假名化而非不可逆匿名化。",
-        "含请求正文的诊断日志只允许值班管理员通过审计接口访问，并在 7 天后删除。",
-        "仅含计数的聚合指标保留 90 天，两者不能共用保留期限。",
-        "团队尚未验证第三方采集插件是否遵守上述策略，发布前需要单独检查插件实际上传的字段。"
+        "订单服务把写入提交到 PostgreSQL 主库，再返回成功。",
+        "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。",
+        "副本故障时读请求会回退主库。",
+        "这种设计提高读吞吐量，但不保证副本上的即时一致性。"
       ]
     },
     {
-      "id": "load-test",
-      "title": "负载测试的可比条件",
-      "article": "同一台测试机上，版本 A 在每秒 200 次请求时的 P95 延迟为 300 毫秒。版本 B 在每秒 250 次请求时的 P95 延迟为 500 毫秒，但当负载也设为每秒 200 次时，P95 为 280 毫秒。两个版本使用相同数据集和缓存预热流程，测试期间没有后台批处理任务。B 在较高负载下 CPU 利用率为 72%，队列等待增加，因此不能仅凭 CPU 未满就断言还有足够容量。测试仅覆盖该机器与读请求，写入、冷缓存和多机部署仍需另测。",
+      "id": "http-cache",
+      "title": "HTTP 条件请求",
+      "article": "服务器在响应中返回 ETag。客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。ETag 由服务端维护，不能仅凭文件名判断内容是否变化。该机制减少重复传输，但首次请求仍需获取完整资源。",
       "anchors": [
-        "同一台测试机上，版本 A 在每秒 200 次请求时的 P95 延迟为 300 毫秒。",
-        "版本 B 在每秒 250 次请求时的 P95 延迟为 500 毫秒，但当负载也设为每秒 200 次时，P95 为 280 毫秒。",
-        "两个版本使用相同数据集和缓存预热流程，测试期间没有后台批处理任务。",
-        "B 在较高负载下 CPU 利用率为 72%，队列等待增加，因此不能仅凭 CPU 未满就断言还有足够容量。",
-        "测试仅覆盖该机器与读请求，写入、冷缓存和多机部署仍需另测。"
+        "服务器在响应中返回 ETag。",
+        "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。",
+        "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。",
+        "该机制减少重复传输，但首次请求仍需获取完整资源。"
       ]
     },
     {
-      "id": "pagination-report",
-      "title": "分页报表与统计口径",
-      "article": "运营报表统计昨天零点到今天零点的已完成订单，以订单完成时间而非创建时间确定窗口。接口每页最多返回 100 条，客户端必须持续请求直到没有下一页，不能把第一页当作全天数据。退款由另一个接口提供，订单接口中的金额是退款前金额，计算净收入时需要按订单编号合并退款记录。数据仓库通常延迟 20 分钟，今天零点后立即查询可能漏掉刚完成的订单。报表中的支付失败率以所有支付尝试为分母，不等于未完成订单占全部订单的比例。",
+      "id": "passkeys",
+      "title": "通行密钥登录",
+      "article": "WebAuthn 登录时，服务器生成一次性 challenge。认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。私钥留在用户设备，不会发送给网站。若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
       "anchors": [
-        "运营报表统计昨天零点到今天零点的已完成订单，以订单完成时间而非创建时间确定窗口。",
-        "接口每页最多返回 100 条，客户端必须持续请求直到没有下一页，不能把第一页当作全天数据。",
-        "退款由另一个接口提供，订单接口中的金额是退款前金额，计算净收入时需要按订单编号合并退款记录。",
-        "数据仓库通常延迟 20 分钟，今天零点后立即查询可能漏掉刚完成的订单。",
-        "报表中的支付失败率以所有支付尝试为分母，不等于未完成订单占全部订单的比例。"
+        "WebAuthn 登录时，服务器生成一次性 challenge。",
+        "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。",
+        "私钥留在用户设备，不会发送给网站。",
+        "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。"
       ]
     }
   ],
   "scoring": "固定语义评委核验原文证据，脚本按事实准确性40、信息完整性25、条件与范围20、表达10、格式5计算分数。任何矛盾或无依据断言将否决晋级并把单篇总分封顶49。80—450字是约束，不奖励越短越好。开发集需提升至少2分，隔离验证不得退步。策略需同焦点配对，最多3次试验中胜出2次。",
   "holdoutPolicy": "从独立的6篇人工编写（尚待独立人工审校）文章池每天轮换2篇；它们不是每天新采集的文章，三天后会重复。提案模型只收到开发集失败证据，不接收验证/审计内容。另3篇审计文章只报告冠军效果，不用于优化或晋级。",
   "automation": {
-    "date": "2026-12-05",
-    "timestamp": 1796432438000,
+    "date": "2026-12-06",
+    "timestamp": 1796518838000,
     "status": "blocked",
     "executions": 1,
     "failures": 1,
     "retryFailures": 1,
     "manualRecoveries": 0,
-    "deadlineAt": "2026-12-05T23:50:00+08:00",
+    "deadlineAt": "2026-12-06T23:50:00+08:00",
     "maxFailures": 5,
     "maxExecutions": 16,
     "nextRetryAt": null,
-    "startedAt": "2026-12-05T01:00:38.651Z",
-    "updatedAt": "2026-12-05T01:00:47.060Z",
-    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0762953c4df6ae403d6ad0eaa6907038\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+    "startedAt": "2026-12-06T01:00:38.670Z",
+    "updatedAt": "2026-12-06T01:00:48.061Z",
+    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
     "code": "quota_exhausted",
     "lastProgress": 0
   },
   "archive": {
     "date": "2026-12-06",
-    "checkedAt": "2026-12-05T22:29:42.173Z",
+    "checkedAt": "2026-12-06T09:39:44.926Z",
     "kind": "operational-status-not-successful-experiment",
-    "experimentStatus": "not_started",
+    "experimentStatus": "failed",
     "freshMeasurement": false,
-    "finalFailure": false,
-    "code": "",
-    "stage": "scheduler",
-    "fingerprint": null,
-    "notify": false,
+    "finalFailure": true,
+    "code": "quota_exhausted",
+    "stage": "calibration",
+    "fingerprint": "[\"2026-12-06\",\"litellm-minimax-m3\",\"5c420eb2-9b67-4f48-bb42-16fef689212b\",\"calibration\",\"quota_exhausted\"]",
+    "notify": true,
     "duplicateAlert": false,
-    "error": null,
-    "notifiedFailures": []
+    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+    "notifiedFailures": [
+      {
+        "fingerprint": "[\"2026-12-06\",\"litellm-minimax-m3\",\"5c420eb2-9b67-4f48-bb42-16fef689212b\",\"calibration\",\"quota_exhausted\"]",
+        "firstReportedAt": "2026-12-06T09:39:44.926Z",
+        "workflowUrl": "https://github.com/leoliu-png/leo_liu-RSI/actions/runs/47634269750"
+      }
+    ]
   }
 }
