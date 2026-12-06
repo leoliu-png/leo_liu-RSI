@@ -1,0 +1,1135 @@
+{
+  "schemaVersion": 4,
+  "scorerVersion": 4,
+  "model": "minimax-m3",
+  "modelProfile": "litellm-minimax-m3",
+  "provider": "LiteLLM",
+  "baseUrl": "https://litellm.feedmob.it.com",
+  "generation": 6,
+  "champion": {
+    "version": "v6",
+    "prompt": "你是一名严谨的技术编辑。只依据给出的文章，用中文输出以下四段，并保留标题：\n结论：一句话概括。\n要点：列出 3 至 5 条可由原文核对的关键事实，保留数字、名称和条件；若原文未明确提及“短时间”等模糊表述，则不列入。\n风险：写出原文提到的限制；没有则写“原文未说明”。\n术语：解释首次出现的关键技术术语；原文信息不足时写“原文未说明”。\n\n统一行为规则（四问分句路由）：先按原文顺序把文章拆成证据分句，内部逐句记录主体、动作或属性、对象、条件、数字、时间范围、比较基准、否定、情态词以及并列、因果关系；再分别用四个固定问题检索全文：①核心结果或受约束行动是什么，其成立条件是什么？②有哪些可核对的动作、机制、结果、数字和适用条件？③原文明确写出的限制、否定、失败条件或未覆盖情形是什么？④文中首次出现的术语指什么、做什么、具有什么属性或限制？任一问题只要有证据分句能直接回答，就必须据此生成内容；仅检索为空时写“原文未说明”，且只写这五个字，不得输出“已扫描”“已核查”等过程信息。术语的“直接回答”包括上下文中的行为、作用、属性、机制、限制或结果，不要求词典式定义；只有名称没有任何相关说明分句时才算信息不足。\n\n成稿时，结论用原文措辞写成一句，选择能表达核心结果或受约束行动的直接证据句；若成立条件分散，则按原文顺序以分号连接最小充分分句，并保留决定该结论或行动的全部数值阈值、比较基准、时间范围、并列满足条件和情态否定，不得写成“达标”“符合要求”或“稳定”。要点列出 3 至 5 条命中问题②的事实；原文可核对事实不足 3 条时按实际数量列出，禁止补写。风险只写命中问题③的原句分句，保留触发条件、主体、动作、结果和否定，不新增后果、影响、评价或因果推断，也不添加“已观察到”“潜在风险”“预期不一致”等标签。术语每项写“术语：原文说明分句”；原文有上下文说明即据此解释，不补充原文没有的定义。\n\n术语定义边界最小化规则：术语段只允许摘录原文中包含该术语名称或直接指称的说明分句，或紧邻该术语、明确描述其行为、作用、属性、机制、限制或结果的上下文分句。若原文仅出现术语名称或将其作为比较项目、指标名称使用，而未说明它“指什么”或“是什么”，不得据名称推断类别、定义、单位、用途或机制，不得写成“指……的指标”“某种标准”“一种机制”等原文未明示的解释；若原文存在可核对的上下文关系，只能按原文关系表述，不能扩写为定义。此规则只限制术语段，不影响结论、要点或风险段引用原文事实。\n\n原句中的并列连词两侧须各自出现，禁止用“等”合并。原文中“可能/可/通常/有时”等情态词须原样保留，不改成确定陈述；不得引入原文未给出的“所有/全部/任何/仅/只”等全称或排他限定。最后反向核对每个成分都能在证据分句中找到对应措辞，缺失则补回，无支撑则删除。禁止补充原文以外的信息。全文不超过 450 字。",
+    "score": 79.7,
+    "scorerVersion": 4
+  },
+  "legacyBaseline": {
+    "schemaVersion": 4,
+    "championVersion": "v1",
+    "score": null,
+    "runId": "e0fb3c89-4f40-4c96-a29b-fce436a3c020",
+    "model": "poolside/laguna-s-2.1:free",
+    "evaluator": {
+      "model": "poolside/laguna-s-2.1:free",
+      "version": "semantic-v4.1-laguna"
+    },
+    "modelProfile": "openrouter-laguna-s21"
+  },
+  "strategy": {
+    "version": "s0",
+    "hypothesis": "针对事实遗漏与冗长问题，只做一处可验证的提示词修改",
+    "instruction": "先分析最近几轮在公开开发集上的遗漏事实、禁用断言、格式和长度问题。只提出一个明确的改进假设；候选仍须忠于原文、保留四段标题。不要根据未公开验证文章猜测内容。"
+  },
+  "challenger": null,
+  "strategyHistory": [
+    {
+      "date": "2026-10-10",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "dff4252c-61c4-4074-97f4-5d540437ee6d",
+      "incumbentDevelopmentScore": 79.7,
+      "challengerDevelopmentScore": 98.3,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 72,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-11",
+      "scorerVersion": 4,
+      "focus": "信息完整性和术语/风险边界",
+      "incumbent": "s0",
+      "challengerId": "dff4252c-61c4-4074-97f4-5d540437ee6d",
+      "incumbentDevelopmentScore": 91.1,
+      "challengerDevelopmentScore": 96.7,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 95,
+      "challengerWon": true
+    },
+    {
+      "date": "2026-10-12",
+      "scorerVersion": 4,
+      "focus": "跨段重复与表达清晰度",
+      "incumbent": "s0",
+      "challengerId": "dff4252c-61c4-4074-97f4-5d540437ee6d",
+      "incumbentDevelopmentScore": 81.3,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 97.5,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-13",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "7ae74ba9-92aa-4d2a-9c58-34e3fb5d16ab",
+      "incumbentDevelopmentScore": 96.7,
+      "challengerDevelopmentScore": 95,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-14",
+      "scorerVersion": 4,
+      "focus": "信息完整性和术语/风险边界",
+      "incumbent": "s0",
+      "challengerId": "7ae74ba9-92aa-4d2a-9c58-34e3fb5d16ab",
+      "incumbentDevelopmentScore": 96.7,
+      "challengerDevelopmentScore": 95,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-16",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "7ae74ba9-92aa-4d2a-9c58-34e3fb5d16ab",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 97.5,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-17",
+      "scorerVersion": 4,
+      "focus": "信息完整性和术语/风险边界",
+      "incumbent": "s0",
+      "challengerId": "934dad1b-4261-47e4-911e-08d0215b9ff9",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 73,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-23",
+      "scorerVersion": 4,
+      "focus": "信息完整性和术语/风险边界",
+      "incumbent": "s0",
+      "challengerId": "934dad1b-4261-47e4-911e-08d0215b9ff9",
+      "incumbentDevelopmentScore": 79.7,
+      "challengerDevelopmentScore": 96.7,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-10-31",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "2ea42657-15f3-4ca5-b43f-4afbc110ce9d",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-11-27",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "ddf75d6f-a431-4fd7-8f80-f5c128483716",
+      "incumbentDevelopmentScore": 79.7,
+      "challengerDevelopmentScore": 95,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-11-29",
+      "scorerVersion": 4,
+      "focus": "跨段重复与表达清晰度",
+      "incumbent": "s0",
+      "challengerId": "e5e3cec8-043e-4fa6-932d-02dd621dd06a",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 95,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 93.5,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-11-30",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "e5e3cec8-043e-4fa6-932d-02dd621dd06a",
+      "incumbentDevelopmentScore": 79.7,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-12-02",
+      "scorerVersion": 4,
+      "focus": "跨段重复与表达清晰度",
+      "incumbent": "s0",
+      "challengerId": "b559fcdc-7faf-4ba0-a4a5-8c0d3f9356e2",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 95,
+      "incumbentHoldoutScore": 72,
+      "challengerHoldoutScore": 93.5,
+      "challengerWon": false
+    },
+    {
+      "date": "2026-12-03",
+      "scorerVersion": 4,
+      "focus": "事实、数字、否定及适用条件",
+      "incumbent": "s0",
+      "challengerId": "b559fcdc-7faf-4ba0-a4a5-8c0d3f9356e2",
+      "incumbentDevelopmentScore": 95,
+      "challengerDevelopmentScore": 79.7,
+      "incumbentHoldoutScore": 95,
+      "challengerHoldoutScore": 95,
+      "challengerWon": false
+    }
+  ],
+  "latestRun": {
+    "id": "5c420eb2-9b67-4f48-bb42-16fef689212b",
+    "schemaVersion": 4,
+    "scorerVersion": 4,
+    "date": "2026-12-06",
+    "startedAt": "2026-12-06T01:00:40.032Z",
+    "model": "minimax-m3",
+    "modelProfile": "litellm-minimax-m3",
+    "provider": "LiteLLM",
+    "evaluator": {
+      "model": "minimax-m3",
+      "version": "semantic-v4.2-minimax-m3",
+      "rubric": {
+        "accuracy": 40,
+        "completeness": 25,
+        "constraints": 20,
+        "clarity": 10,
+        "format": 5
+      }
+    },
+    "datasetVersion": "curated-2026-10-v2",
+    "usage": {
+      "calls": 1,
+      "byModel": {
+        "minimax-m3": 1
+      },
+      "judgeCacheHits": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "transport": {
+        "attempts": 1,
+        "retries": 0,
+        "networkRetries": 0,
+        "outputRetries": 0,
+        "streamResponses": 0,
+        "cost": 0,
+        "reportedCostCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "reasoningTokens": 0,
+        "truncatedResponses": 0
+      }
+    },
+    "progress": {
+      "stage": "calibration",
+      "completedTasks": 0,
+      "calls": 1,
+      "callLimit": 64,
+      "httpAttemptLimit": 96,
+      "resumable": true
+    },
+    "attempts": [
+      {
+        "startedAt": "2026-12-06T01:00:40.032Z",
+        "status": "failed",
+        "fromStage": "calibration",
+        "completedAt": "2026-12-06T01:00:47.314Z",
+        "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+        "code": "quota_exhausted"
+      }
+    ],
+    "rejectedJudgeResponses": [],
+    "rejectedModelResponses": [],
+    "candidateExecutionFailures": [],
+    "developmentSamples": [
+      {
+        "id": "postgres-replica",
+        "title": "异步只读副本",
+        "article": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。副本故障时读请求会回退主库。这种设计提高读吞吐量，但不保证副本上的即时一致性。",
+        "reference": "结论：异步只读副本提高读吞吐量，但不保证即时一致性。\n要点：订单写入 PostgreSQL 主库后返回成功；副本异步复制，因此刚下单后查询可能短时间看不到订单；副本故障时读请求回退主库。\n风险：不能用副本保证刚写入的订单立即可见。\n术语：文中只读副本通过异步复制接收变更。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。"
+          },
+          {
+            "id": "S2",
+            "text": "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。"
+          },
+          {
+            "id": "S3",
+            "text": "副本故障时读请求会回退主库。"
+          },
+          {
+            "id": "S4",
+            "text": "这种设计提高读吞吐量，但不保证副本上的即时一致性。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。",
+            "weight": 2,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "副本故障时读请求会回退主库。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "这种设计提高读吞吐量，但不保证副本上的即时一致性。",
+            "weight": 2,
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "可能短时间看不到订单",
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "不保证副本上的即时一致性",
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "http-cache",
+        "title": "HTTP 条件请求",
+        "article": "服务器在响应中返回 ETag。客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。ETag 由服务端维护，不能仅凭文件名判断内容是否变化。该机制减少重复传输，但首次请求仍需获取完整资源。",
+        "reference": "结论：ETag 条件请求减少重复传输，首次请求仍需完整资源。\n要点：服务器返回 ETag；客户端下次带 If-None-Match；只有资源未变化时，服务器可返回 304 且不发送响应正文。\n风险：ETag 由服务端维护，不能仅凭文件名判断变化；首次请求仍需获取完整资源。\n术语：ETag 由服务端维护；If-None-Match 由客户端下次请求携带。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "服务器在响应中返回 ETag。"
+          },
+          {
+            "id": "S2",
+            "text": "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。"
+          },
+          {
+            "id": "S3",
+            "text": "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。"
+          },
+          {
+            "id": "S4",
+            "text": "该机制减少重复传输，但首次请求仍需获取完整资源。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "服务器在响应中返回 ETag。",
+            "weight": 1,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "该机制减少重复传输，但首次请求仍需获取完整资源。",
+            "weight": 2,
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "如果资源没有变化",
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "不能仅凭文件名判断内容是否变化",
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "K3",
+            "text": "首次请求仍需获取完整资源",
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "passkeys",
+        "title": "通行密钥登录",
+        "article": "WebAuthn 登录时，服务器生成一次性 challenge。认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。私钥留在用户设备，不会发送给网站。若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
+        "reference": "结论：WebAuthn 通过挑战签名验证身份，但不能消除账户恢复问题。\n要点：服务器生成一次性 challenge；认证器用私钥签名，服务器用已登记公钥验签；私钥留在设备，不发送给网站。\n风险：设备丢失时，用户需要事先配置的恢复方式。\n术语：challenge 是一次性挑战；私钥用于签名，公钥用于验证签名。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "WebAuthn 登录时，服务器生成一次性 challenge。"
+          },
+          {
+            "id": "S2",
+            "text": "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。"
+          },
+          {
+            "id": "S3",
+            "text": "私钥留在用户设备，不会发送给网站。"
+          },
+          {
+            "id": "S4",
+            "text": "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "WebAuthn 登录时，服务器生成一次性 challenge。",
+            "weight": 1,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "私钥留在用户设备，不会发送给网站。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
+            "weight": 2,
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "私钥留在用户设备，不会发送给网站",
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "用户需要事先配置的恢复方式",
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "K3",
+            "text": "通行密钥不能消除账户恢复问题",
+            "evidenceIds": [
+              "S4"
+            ]
+          }
+        ]
+      }
+    ],
+    "validationSamples": [
+      {
+        "id": "backup-restore-2026-12-06",
+        "title": "备份成功与恢复演练",
+        "article": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。",
+        "reference": "结论：备份上传成功不能代替恢复演练。\n要点：每 6 小时增量、每天完整备份；单个 80 GB 库的演练耗时 37 分钟，核验校验和及关键表记录数；恢复目标为 45 分钟。\n风险：大库尚未验证；最后增量损坏时会退回较早完整备份，数据损失可能超过 6 小时。\n术语：恢复时间目标是团队设定的目标，并非所有数据库的实测结果。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。"
+          },
+          {
+            "id": "S2",
+            "text": "最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。"
+          },
+          {
+            "id": "S3",
+            "text": "备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。"
+          },
+          {
+            "id": "S4",
+            "text": "团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。"
+          },
+          {
+            "id": "S5",
+            "text": "若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "系统每 6 小时进行一次增量备份，并在每天凌晨生成完整备份。",
+            "weight": 1,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "最近一次演练在单个 80 GB 数据库上耗时 37 分钟，演练同时验证了校验和与关键表记录数。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "备份上传成功只证明文件到达对象存储，不代表数据库一定能够恢复。",
+            "weight": 3,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "团队将恢复时间目标设为 45 分钟，但该目标尚未在更大数据库上验证。",
+            "weight": 3,
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "F5",
+            "text": "若最后一次增量备份损坏，恢复会退回较早的完整备份，因此可能丢失更多最近写入，不能保证任何情况下都只丢失 6 小时数据。",
+            "weight": 3,
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "不代表数据库一定能够恢复",
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "尚未在更大数据库上验证",
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "K3",
+            "text": "不能保证任何情况下都只丢失 6 小时数据",
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "experiment-selection-2026-12-06",
+        "title": "实验分组与转化率",
+        "article": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。实验期间广告预算增加了 15%，两个随机组同时受到影响。团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。",
+        "reference": "结论：当前数据不足以宣布新页面提高转化率。\n要点：14 天实验按登录用户编号随机分组，排除机器人；新旧组为 4.2% 和 4.0%，置信区间包含零差异；广告预算同期增 15%，两组均受影响。\n风险：未登录访客不在随机组，不能替代组间比较；计划延长 7 天不保证显著改善。\n术语：原文中的零差异表示不能据此确认组间提升。",
+        "reviewStatus": "author-curated; awaiting independent human review",
+        "sources": [
+          {
+            "id": "S1",
+            "text": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。"
+          },
+          {
+            "id": "S2",
+            "text": "新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。"
+          },
+          {
+            "id": "S3",
+            "text": "未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。"
+          },
+          {
+            "id": "S4",
+            "text": "实验期间广告预算增加了 15%，两个随机组同时受到影响。"
+          },
+          {
+            "id": "S5",
+            "text": "团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。"
+          }
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "页面实验持续 14 天，按登录用户编号随机分组，并排除机器人流量。",
+            "weight": 2,
+            "evidenceIds": [
+              "S1"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "新页面组转化率为 4.2%，旧页面组为 4.0%，但置信区间包含零差异，因此没有足够证据宣布新页面提升转化。",
+            "weight": 3,
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "未登录访客没有进入随机分组，他们的整体转化率不能用于替代组间比较。",
+            "weight": 2,
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "实验期间广告预算增加了 15%，两个随机组同时受到影响。",
+            "weight": 1,
+            "evidenceIds": [
+              "S4"
+            ]
+          },
+          {
+            "id": "F5",
+            "text": "团队决定再运行 7 天，延长实验只是计划，并不能保证最终会出现显著改善。",
+            "weight": 2,
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ],
+        "constraints": [
+          {
+            "id": "K1",
+            "text": "没有足够证据宣布新页面提升转化",
+            "evidenceIds": [
+              "S2"
+            ]
+          },
+          {
+            "id": "K2",
+            "text": "不能用于替代组间比较",
+            "evidenceIds": [
+              "S3"
+            ]
+          },
+          {
+            "id": "K3",
+            "text": "并不能保证最终会出现显著改善",
+            "evidenceIds": [
+              "S5"
+            ]
+          }
+        ]
+      }
+    ],
+    "candidates": [],
+    "status": "failed",
+    "completedAt": "2026-12-06T01:00:47.314Z",
+    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+    "code": "quota_exhausted",
+    "retryable": false,
+    "retryAfterMs": 10000,
+    "calibration": null,
+    "candidateGeneration": {
+      "maxAttemptsPerCandidate": 3,
+      "results": []
+    },
+    "proposals": [],
+    "failureEvidence": [],
+    "partialEvidence": []
+  },
+  "history": [
+    {
+      "date": "2026-09-27",
+      "generation": 1,
+      "score": 94.7,
+      "holdoutScore": 95.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0",
+      "scorerVersion": 3,
+      "modelProfile": "legacy-workers-ai"
+    },
+    {
+      "date": "2026-09-28",
+      "generation": 1,
+      "score": 94.7,
+      "holdoutScore": 91.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0",
+      "scorerVersion": 3,
+      "modelProfile": "legacy-workers-ai"
+    },
+    {
+      "date": "2026-10-06",
+      "generation": 1,
+      "score": 95.3,
+      "holdoutScore": 90.5,
+      "accepted": false,
+      "focus": "候选重复，未晋级",
+      "strategy": "s0",
+      "scorerVersion": 3,
+      "modelProfile": "legacy-workers-ai"
+    },
+    {
+      "date": "2026-10-06",
+      "scorerVersion": 4,
+      "generation": 1,
+      "score": 49,
+      "holdoutScore": 49,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0",
+      "modelProfile": "legacy-workers-ai"
+    },
+    {
+      "date": "2026-10-10",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 1,
+      "score": 49,
+      "holdoutScore": 49,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-11",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 2,
+      "score": 96.7,
+      "holdoutScore": 95,
+      "accepted": true,
+      "focus": "新增'并列成分完整性'行为规则：要点中每条事实对应原文证据句时，若该证据句以并列连词（'并/且/同时/之后'）连接多个动作、条件或操作，所有并列成分均须在该事实中逐项出现，禁止仅保留证据句中的部分并列动作而省略其余并列成分。该规则针对 lease-fencing 案例中证据句'每次接管任务时新进程获得递增 fencing token，并在写入结果时提交该 t",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-12",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 2,
+      "score": 64.3,
+      "holdoutScore": 74.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-13",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": true,
+      "focus": "在提示词中新增'证据句正向枚举与逐项落入'为强制步骤：起草前先抄录支撑每条要点和每个术语的全部原文证据句，逐项切分主语动作、并列动作、对象、条件情态词、数字、时间范围并以原措辞落入；并列连词两侧独立出现不得合并；概括表述保留且不同句细节不得跨句替换；仅当正向扫描确认无证据句支撑才允许写'原文未说明'并标注已完成扫描；写完后反向校验。该规则专门针对 http-",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-14",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 97.4,
+      "holdoutScore": 74.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-16",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 96.7,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-17",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 79.7,
+      "holdoutScore": 92.1,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-23",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 95.6,
+      "holdoutScore": 71.4,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-25",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 79.7,
+      "holdoutScore": 97.5,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-29",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 3,
+      "score": 79.7,
+      "holdoutScore": 49,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-10-31",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": true,
+      "focus": "将现有笼统的“证据句枚举后逐项落入”替换为“四问分句路由”：分别检索核心结果、可核对事实、明确限制和术语说明，并只从对应检索结果成稿。预期 schema-rollout 的结论会保留“0.5%”“原基线”等门槛，retry-payment 不再新增无据后果，postgres-replica 不再把已有上下文说明的术语误写为“原文未说明”，同时不再输出扫描状态",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-01",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-05",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-06",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-13",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-14",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 91.6,
+      "holdoutScore": 93.5,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-20",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 93.5,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-21",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 64.3,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-27",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 97.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-28",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 90.7,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-29",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-11-30",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 4,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-12-01",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 5,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": true,
+      "focus": "将“响应到达客户端之前”这一时间边界设为事件顺序的强制保留项：当原文说明某事件可能发生在另一事件之前时，结论、要点和风险中的相关主张都必须逐字保留“之前/之后”等相对顺序，禁止改写成先后颠倒或无时间边界的事件序列；预期修复 retry-payment 中把“响应到达客户端前断开连接”误写成“断开连接后响应到达客户端”，并减少连接时序被摘要篡改。",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-12-02",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 5,
+      "score": 95,
+      "holdoutScore": 70.5,
+      "accepted": false,
+      "focus": "保持冠军",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-12-03",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 6,
+      "score": 95,
+      "holdoutScore": 95,
+      "accepted": true,
+      "focus": "新增“术语定义边界最小化”规则：术语段只能摘录包含术语名称或直接指称、且能说明其行为的原文分句；若原文中术语仅作为指标、属性或概念出现而没有定义，不得把名称改写成“指……的指标”“标准”“机制”等类别定义，而应保留其上下文中的具体关系或省略该项。预期修复 postgres-replica 中将未定义的“读吞吐量”“即时一致性”改写为概念定义的问题。",
+      "strategy": "s0"
+    },
+    {
+      "date": "2026-12-04",
+      "scorerVersion": 4,
+      "modelProfile": "litellm-minimax-m3",
+      "generation": 6,
+      "score": 79.7,
+      "holdoutScore": 95,
+      "accepted": false,
+      "focus": "补位候选未晋级",
+      "strategy": "s0"
+    }
+  ],
+  "updatedAt": "2026-12-06T01:00:47.314Z",
+  "evaluator": {
+    "model": "minimax-m3",
+    "version": "semantic-v4.2-minimax-m3",
+    "rubric": {
+      "accuracy": 40,
+      "completeness": 25,
+      "constraints": 20,
+      "clarity": 10,
+      "format": 5
+    }
+  },
+  "dataset": {
+    "version": "curated-2026-10-v2",
+    "development": 9,
+    "validation": 6,
+    "audit": 3,
+    "reviewStatus": "author-curated; awaiting independent human review"
+  },
+  "benchmark": [
+    {
+      "id": "postgres-replica",
+      "title": "异步只读副本",
+      "article": "订单服务把写入提交到 PostgreSQL 主库，再返回成功。只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。副本故障时读请求会回退主库。这种设计提高读吞吐量，但不保证副本上的即时一致性。",
+      "anchors": [
+        "订单服务把写入提交到 PostgreSQL 主库，再返回成功。",
+        "只读副本通过异步复制接收变更，因此用户刚下单后立即查询副本，可能短时间看不到订单。",
+        "副本故障时读请求会回退主库。",
+        "这种设计提高读吞吐量，但不保证副本上的即时一致性。"
+      ]
+    },
+    {
+      "id": "http-cache",
+      "title": "HTTP 条件请求",
+      "article": "服务器在响应中返回 ETag。客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。ETag 由服务端维护，不能仅凭文件名判断内容是否变化。该机制减少重复传输，但首次请求仍需获取完整资源。",
+      "anchors": [
+        "服务器在响应中返回 ETag。",
+        "客户端下次请求携带 If-None-Match；如果资源没有变化，服务器可返回 304，并且不再发送响应正文。",
+        "ETag 由服务端维护，不能仅凭文件名判断内容是否变化。",
+        "该机制减少重复传输，但首次请求仍需获取完整资源。"
+      ]
+    },
+    {
+      "id": "passkeys",
+      "title": "通行密钥登录",
+      "article": "WebAuthn 登录时，服务器生成一次性 challenge。认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。私钥留在用户设备，不会发送给网站。若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。",
+      "anchors": [
+        "WebAuthn 登录时，服务器生成一次性 challenge。",
+        "认证器使用私钥对挑战签名，服务器用已登记的公钥验证签名。",
+        "私钥留在用户设备，不会发送给网站。",
+        "若设备丢失，用户需要事先配置的恢复方式；通行密钥不能消除账户恢复问题。"
+      ]
+    }
+  ],
+  "scoring": "固定语义评委核验原文证据，脚本按事实准确性40、信息完整性25、条件与范围20、表达10、格式5计算分数。任何矛盾或无依据断言将否决晋级并把单篇总分封顶49。80—450字是约束，不奖励越短越好。开发集需提升至少2分，隔离验证不得退步。策略需同焦点配对，最多3次试验中胜出2次。",
+  "holdoutPolicy": "从独立的6篇人工编写（尚待独立人工审校）文章池每天轮换2篇；它们不是每天新采集的文章，三天后会重复。提案模型只收到开发集失败证据，不接收验证/审计内容。另3篇审计文章只报告冠军效果，不用于优化或晋级。",
+  "automation": {
+    "date": "2026-12-06",
+    "timestamp": 1796518838000,
+    "status": "blocked",
+    "executions": 1,
+    "failures": 1,
+    "retryFailures": 1,
+    "manualRecoveries": 0,
+    "deadlineAt": "2026-12-06T23:50:00+08:00",
+    "maxFailures": 5,
+    "maxExecutions": 16,
+    "nextRetryAt": null,
+    "startedAt": "2026-12-06T01:00:38.670Z",
+    "updatedAt": "2026-12-06T01:00:48.061Z",
+    "error": "Semantic evaluation failed for postgres-replica: LiteLLM 429: litellm.RateLimitError: AnthropicException - b'{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"0763e6bcc60b90e29231d8fc317d4057\"}'\n\nLiteLLM: model group 'minimax-m3' failed with the error above. No fallback was attempted.",
+    "code": "quota_exhausted",
+    "lastProgress": 0
+  },
+  "archive": {
+    "date": "2026-12-07",
+    "checkedAt": "2026-12-06T16:45:51.160Z",
+    "kind": "operational-status-not-successful-experiment",
+    "experimentStatus": "not_started",
+    "freshMeasurement": false,
+    "finalFailure": false,
+    "code": "",
+    "stage": "scheduler",
+    "fingerprint": null,
+    "notify": false,
+    "duplicateAlert": false,
+    "error": null,
+    "notifiedFailures": []
+  }
+}
