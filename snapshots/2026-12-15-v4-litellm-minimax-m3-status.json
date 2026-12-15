@@ -336,17 +336,17 @@
     },
     "datasetVersion": "curated-2026-10-v2",
     "usage": {
-      "calls": 4,
+      "calls": 5,
       "byModel": {
-        "minimax-m3": 4
+        "minimax-m3": 5
       },
       "judgeCacheHits": 0,
       "inputTokens": 0,
       "outputTokens": 0,
       "transport": {
-        "attempts": 8,
-        "retries": 4,
-        "networkRetries": 4,
+        "attempts": 10,
+        "retries": 5,
+        "networkRetries": 5,
         "outputRetries": 0,
         "streamResponses": 0,
         "cost": 0,
@@ -359,8 +359,8 @@
     },
     "progress": {
       "stage": "calibration",
-      "calls": 4,
       "completedTasks": 0,
+      "calls": 5,
       "callLimit": 64,
       "httpAttemptLimit": 96,
       "resumable": true
@@ -395,6 +395,14 @@
         "status": "failed",
         "fromStage": "calibration",
         "completedAt": "2026-12-15T02:21:31.249Z",
+        "error": "Semantic evaluation failed for postgres-replica: LiteLLM 500: 'NoneType' object has no attribute '__aiter__'",
+        "code": "http_500"
+      },
+      {
+        "startedAt": "2026-12-15T05:21:32.477Z",
+        "status": "failed",
+        "fromStage": "calibration",
+        "completedAt": "2026-12-15T05:21:44.147Z",
         "error": "Semantic evaluation failed for postgres-replica: LiteLLM 500: 'NoneType' object has no attribute '__aiter__'",
         "code": "http_500"
       }
@@ -835,7 +843,7 @@
     ],
     "candidates": [],
     "status": "failed",
-    "completedAt": "2026-12-15T02:21:31.249Z",
+    "completedAt": "2026-12-15T05:21:44.147Z",
     "error": "Semantic evaluation failed for postgres-replica: LiteLLM 500: 'NoneType' object has no attribute '__aiter__'",
     "code": "http_500",
     "retryable": true,
@@ -1181,7 +1189,7 @@
       "strategy": "s0"
     }
   ],
-  "updatedAt": "2026-12-15T02:21:31.249Z",
+  "updatedAt": "2026-12-15T05:21:44.147Z",
   "evaluator": {
     "model": "minimax-m3",
     "version": "semantic-v4.2-minimax-m3",
@@ -1240,34 +1248,40 @@
   "automation": {
     "date": "2026-12-15",
     "timestamp": 1797296438000,
-    "status": "waiting_retry",
-    "executions": 4,
-    "failures": 4,
-    "retryFailures": 4,
+    "status": "exhausted",
+    "executions": 5,
+    "failures": 5,
+    "retryFailures": 5,
     "manualRecoveries": 0,
     "deadlineAt": "2026-12-15T23:50:00+08:00",
     "maxFailures": 5,
     "maxExecutions": 16,
-    "nextRetryAt": "2026-12-15T05:21:31.952Z",
+    "nextRetryAt": null,
     "startedAt": "2026-12-15T01:00:39.049Z",
-    "updatedAt": "2026-12-15T02:21:31.952Z",
+    "updatedAt": "2026-12-15T05:21:44.844Z",
     "error": "Semantic evaluation failed for postgres-replica: LiteLLM 500: 'NoneType' object has no attribute '__aiter__'",
     "code": "http_500",
     "lastProgress": 0
   },
   "archive": {
     "date": "2026-12-15",
-    "checkedAt": "2026-12-15T04:23:15.224Z",
+    "checkedAt": "2026-12-15T12:15:40.131Z",
     "kind": "operational-status-not-successful-experiment",
-    "experimentStatus": "pending",
+    "experimentStatus": "failed",
     "freshMeasurement": false,
-    "finalFailure": false,
+    "finalFailure": true,
     "code": "http_500",
     "stage": "calibration",
-    "fingerprint": null,
-    "notify": false,
+    "fingerprint": "[\"2026-12-15\",\"litellm-minimax-m3\",\"f14cf204-19d7-49f1-9e97-45ca08742254\",\"calibration\",\"http_500\"]",
+    "notify": true,
     "duplicateAlert": false,
     "error": "Semantic evaluation failed for postgres-replica: LiteLLM 500: 'NoneType' object has no attribute '__aiter__'",
-    "notifiedFailures": []
+    "notifiedFailures": [
+      {
+        "fingerprint": "[\"2026-12-15\",\"litellm-minimax-m3\",\"f14cf204-19d7-49f1-9e97-45ca08742254\",\"calibration\",\"http_500\"]",
+        "firstReportedAt": "2026-12-15T12:15:40.131Z",
+        "workflowUrl": "https://github.com/leoliu-png/leo_liu-RSI/actions/runs/49537670964"
+      }
+    ]
   }
 }
