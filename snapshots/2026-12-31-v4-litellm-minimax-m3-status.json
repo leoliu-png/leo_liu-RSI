@@ -7555,7 +7555,7 @@
   },
   "archive": {
     "date": "2026-12-31",
-    "checkedAt": "2026-12-31T08:47:45.099Z",
+    "checkedAt": "2026-12-31T15:56:06.467Z",
     "kind": "successful-experiment",
     "experimentStatus": "completed",
     "freshMeasurement": true,
